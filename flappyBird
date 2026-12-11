@@ -1,0 +1,66 @@
+import turtle as t
+from random import *
+
+t.setup(500, 600)
+t.bgcolor("#70c5ce")
+t.tracer(0)
+
+s = t.Shape("compound")
+s.addcomponent(((-15,-10),(15,-10),(18,0),(15,10),(-15,10),(-18,0)), "#f4d03f", "#d35400")
+s.addcomponent(((5,2),(11,2),(11,8),(5,8)), "white", "black")
+s.addcomponent(((15,-3),(24,0),(15,3)), "#e67e22", "#d35400")
+t.register_shape("bird", s)
+
+b = t.Turtle("bird")
+b.up()
+top = t.Turtle("square")
+top.color("#27ae60", "#2ecc71")
+top.shapesize(30, 3)
+top.up()
+bot = top.clone()
+
+g = t.Turtle("square")
+g.color("#d35400", "#e67e22")
+g.shapesize(2, 30)
+g.up()
+g.goto(0, -280)
+
+txt = t.Turtle(visible=False)
+txt.up()
+txt.color("white")
+txt.goto(0, 230)
+
+vy, score, x, y = 0, 0, 300, 0
+
+def flap(a=0, c=0):
+    global vy
+    vy = 9
+
+t.onkey(flap, "space")
+t.onscreenclick(flap)
+t.listen()
+
+def play():
+    global vy, score, x, y
+    vy -= 0.6
+    b.sety(b.ycor() + vy)
+    b.setheading(max(-45, min(30, vy * 4)))
+    x -= 5 + score / 4
+    if x < -300:
+        x, y = 300, randint(-120, 140)
+        score += 1
+    top.goto(x, y + 385)
+    bot.goto(x, y - 385)
+    txt.clear()
+    txt.write(score, align="center", font=("Arial", 32, "bold"))
+    t.update()
+    hit = abs(x) < 42 and abs(b.ycor() - y) > 68
+    if b.ycor() < -250 or b.ycor() > 290 or hit:
+        t.bgcolor("#e74c3c")
+        txt.goto(0, 0)
+        txt.write(f"ИГРА ОКОНЧЕНА\nСчёт: {score}", align="center", font=("Arial", 24, "bold"))
+        return t.update()
+    t.ontimer(play, 20)
+
+play()
+t.mainloop()
